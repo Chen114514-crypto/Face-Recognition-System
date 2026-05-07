@@ -7,12 +7,12 @@ from datetime import datetime
 from typing import Optional, Tuple
 router = APIRouter(prefix="/api/schedules", tags=["课表管理"])
 PRESET_SLOTS = {
-    "AM1": {"label": "第一节大课", "start_time": "08:30", "end_time": "10:05"},
-    "AM2": {"label": "第二节大课", "start_time": "10:20", "end_time": "11:55"},
-    "PM1": {"label": "下午第一节", "start_time": "14:30", "end_time": "16:05"},
-    "PM2": {"label": "下午第二节", "start_time": "16:20", "end_time": "17:55"},
-    "EV1": {"label": "晚课标准", "start_time": "19:30", "end_time": "20:55"},
-    "EV2": {"label": "晚课延长", "start_time": "19:30", "end_time": "21:45"},
+    "AM1": {"label": "第1-2节课", "start_time": "08:30", "end_time": "10:05"},
+    "AM2": {"label": "第3-4节课", "start_time": "10:20", "end_time": "11:55"},
+    "PM1": {"label": "第5-6节课", "start_time": "14:30", "end_time": "16:05"},
+    "PM2": {"label": "第7-8节课", "start_time": "16:20", "end_time": "17:55"},
+    "EV1": {"label": "第9-10节课", "start_time": "19:30", "end_time": "20:55"},
+    "EV2": {"label": "第9-11节课", "start_time": "19:30", "end_time": "21:45"},
 }
 def _resolve_slot_time(data: dict) -> Tuple[str, str]:
     slot_key = data.get("slot_key")
@@ -69,7 +69,7 @@ def list_schedules(
 @router.get("/current", summary="查询当前时间段是否有课（用于自动签到）")
 def get_current_schedule(admin=Depends(get_current_admin), db: Session = Depends(get_db)):
     now = datetime.now()
-    weekday = now.weekday()          
+    weekday = now.weekday()
     current_time = now.strftime("%H:%M")
     schedule = db.query(Schedule).filter(
         Schedule.admin_id == admin["admin_id"],

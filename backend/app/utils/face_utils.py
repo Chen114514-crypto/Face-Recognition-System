@@ -57,15 +57,15 @@ def extract_face_encoding(image_bgr: np.ndarray) -> Tuple[Optional[List[float]],
     import torch
     mtcnn, resnet = _load_models()
     pil_img = _bgr_to_pil(image_bgr)
-    face_tensors = mtcnn(pil_img)  
+    face_tensors = mtcnn(pil_img)
     if face_tensors is None:
         return None, "未检测到人脸，请确保正面对着摄像头并光线充足"
     if face_tensors.ndim == 3:
-        face_tensors = face_tensors.unsqueeze(0)  
+        face_tensors = face_tensors.unsqueeze(0)
     if face_tensors.shape[0] > 1:
         return None, f"检测到 {face_tensors.shape[0]} 张人脸，注册时请确保画面中只有一个人"
     with torch.no_grad():
-        embedding = resnet(face_tensors)  
+        embedding = resnet(face_tensors)
         embedding = torch.nn.functional.normalize(embedding, p=2, dim=1)
     return embedding[0].numpy().tolist(), "人脸特征提取成功"
 def _recognize_sync(
@@ -83,16 +83,16 @@ def _recognize_sync(
     if face_tensors.ndim == 3:
         face_tensors = face_tensors.unsqueeze(0)
     with torch.no_grad():
-        embeddings = resnet(face_tensors)           
+        embeddings = resnet(face_tensors)
         embeddings = torch.nn.functional.normalize(embeddings, p=2, dim=1)
     if not known_data:
         return None
-    known_embs = torch.tensor([d[3] for d in known_data], dtype=torch.float32)  
+    known_embs = torch.tensor([d[3] for d in known_data], dtype=torch.float32)
     known_embs = torch.nn.functional.normalize(known_embs, p=2, dim=1)
     best_match = None
     best_score = -1.0
-    for emb in embeddings:  
-        scores = known_embs @ emb  
+    for emb in embeddings:
+        scores = known_embs @ emb
         max_idx = int(torch.argmax(scores))
         max_score = float(scores[max_idx])
         if max_score >= threshold and max_score > best_score:

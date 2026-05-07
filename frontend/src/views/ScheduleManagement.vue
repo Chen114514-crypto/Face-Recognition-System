@@ -87,7 +87,7 @@
         </div>
       </template>
       <el-row :gutter="24">
-        <el-col :span="12">
+        <el-col :xs="24" :md="12" class="mb-xs-12">
           <div class="panel-box">
             <div class="panel-title">
               <span>已在名单 <el-tag size="small" type="info" round>{{ enrolled.length }}</el-tag></span>
@@ -110,7 +110,7 @@
             </div>
           </div>
         </el-col>
-        <el-col :span="12">
+        <el-col :xs="24" :md="12">
           <div class="panel-box">
             <div class="panel-title">
               <span>未添加学生</span>

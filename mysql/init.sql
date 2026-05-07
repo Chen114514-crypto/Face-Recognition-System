@@ -4,6 +4,18 @@ SET CHARACTER SET utf8mb4;
 
 USE attendance_db;
 
+-- 管理员账户表
+CREATE TABLE IF NOT EXISTS admin_accounts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    phone VARCHAR(20) UNIQUE NULL COMMENT '手机号',
+    password_hash VARCHAR(255) NOT NULL,
+    name VARCHAR(50),
+    is_super_admin BOOLEAN DEFAULT FALSE,
+    last_login TIMESTAMP NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='管理员账户';
+
 -- 用户表（学生/教职工）
 CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -93,30 +105,7 @@ CREATE TABLE IF NOT EXISTS attendance_records (
     INDEX idx_check_in_time (check_in_time)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='签到记录表';
 
--- 管理员账户表
-CREATE TABLE IF NOT EXISTS admin_accounts (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    username VARCHAR(50) UNIQUE NOT NULL,
-    phone VARCHAR(20) UNIQUE NULL COMMENT '手机号',
-    password_hash VARCHAR(255) NOT NULL,
-    name VARCHAR(50),
-    is_super_admin BOOLEAN DEFAULT FALSE,
-    last_login TIMESTAMP NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='管理员账户';
-
--- 插入默认课程
-INSERT INTO courses (name, code, teacher, location) VALUES
-('计算机组成原理', 'CS301', '张教授', 'A101'),
-('操作系统', 'CS302', '李教授', 'B202'),
-('数据结构', 'CS201', '王教授', 'C303');
 
 -- 插入默认管理员（密码: admin123）
 INSERT INTO admin_accounts (username, password_hash, name, is_super_admin) VALUES
 ('admin', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LxDDNcxaGOPLe3HPS', '系统管理员', TRUE);
-
--- 插入示例用户
-INSERT INTO users (student_id, name, gender, department, class_name, role) VALUES
-('2022001001', '张三', 'male', '计算机学院', '计科2201', 'student'),
-('2022001002', '李四', 'male', '计算机学院', '计科2201', 'student'),
-('2022001003', '王五', 'female', '计算机学院', '计科2202', 'student');

@@ -2,6 +2,7 @@ import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import ElementPlus from 'element-plus'
 import 'element-plus/dist/index.css'
+import 'element-plus/theme-chalk/display.css'
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 import zhCn from 'element-plus/dist/locale/zh-cn.mjs'
 import App from './App.vue'
@@ -15,23 +16,23 @@ app.use(router)
 app.use(ElementPlus, { locale: zhCn })
 app.mount('#app')
 
-// 全局点击水波纹反馈
+
 document.addEventListener('click', function (e) {
   const ripple = document.createElement('div')
   ripple.className = 'global-click-ripple'
   ripple.style.left = `${e.clientX}px`
   ripple.style.top = `${e.clientY}px`
 
-  // 随机略微改变大小或颜色可提升丰富度，这里使用主要蓝色系
+
   document.body.appendChild(ripple)
 
-  // 动画结束后移除 DOM
+
   setTimeout(() => {
     ripple.remove()
   }, 600)
 })
 
-// 注入水波纹动画 CSS
+
 const style = document.createElement('style')
 style.innerHTML = `
 .global-click-ripple {

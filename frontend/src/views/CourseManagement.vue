@@ -57,7 +57,27 @@
           <el-input v-model="courseForm.teacher" placeholder="授课教师姓名" />
         </el-form-item>
         <el-form-item label="上课地点">
-          <el-input v-model="courseForm.location" placeholder="如：A栋301" />
+          <el-select
+            v-model="courseForm.location"
+            filterable
+            allow-create
+            default-first-option
+            placeholder="如选择或者直接输入：A栋301"
+            style="width: 100%"
+          >
+            <el-option-group
+              v-for="group in locationOptions"
+              :key="group.label"
+              :label="group.label"
+            >
+              <el-option
+                v-for="item in group.options"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-option-group>
+          </el-select>
         </el-form-item>
         <el-form-item label="描述">
           <el-input v-model="courseForm.description" type="textarea" :rows="2" />
@@ -82,6 +102,45 @@ const submitting = ref(false)
 const courseFormRef = ref(null)
 const courseForm = ref({ name: '', code: '', teacher: '', location: '', description: '' })
 const courseRules = { name: [{ required: true, message: '请输入课程名称', trigger: 'blur' }] }
+
+const locationOptions = (() => {
+  const options = [];
+  
+
+  const pinAB = ['A', 'B'];
+  pinAB.forEach(region => {
+    const rooms = [];
+    for (let floor = 1; floor <= 4; floor++) {
+      for (let i = 1; i <= 14; i++) {
+        rooms.push(`品${region}${floor}${i.toString().padStart(2, '0')}`);
+      }
+    }
+    options.push({ label: `品学楼 ${region}区`, options: rooms.map(r => ({ value: r, label: r })) });
+  });
+
+
+  const pinC = [];
+  for (let floor = 1; floor <= 4; floor++) {
+    for (let i = 1; i <= 23; i++) {
+      pinC.push(`品C${floor}${i.toString().padStart(2, '0')}`);
+    }
+  }
+  options.push({ label: `品学楼 C区`, options: pinC.map(r => ({ value: r, label: r })) });
+
+
+  const lirenAB = ['A', 'B'];
+  lirenAB.forEach(region => {
+    const rooms = [];
+    for (let floor = 1; floor <= 2; floor++) {
+      for (let i = 1; i <= 17; i++) {
+        rooms.push(`立${region}${floor}${i.toString().padStart(2, '0')}`);
+      }
+    }
+    options.push({ label: `立人楼 ${region}区`, options: rooms.map(r => ({ value: r, label: r })) });
+  });
+
+  return options;
+})();
 const loadCourses = async () => {
   loading.value = true
   try {

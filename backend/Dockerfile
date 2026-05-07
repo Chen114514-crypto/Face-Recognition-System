@@ -13,12 +13,9 @@ RUN pip install --no-cache-dir \
     torchvision==0.16.0+cpu \
     --index-url https://download.pytorch.org/whl/cpu
 
-# 其余依赖从阿里云镜像安装
+# 其余依赖安装
 COPY requirements.txt .
-RUN pip install --no-cache-dir \
-    -i https://mirrors.aliyun.com/pypi/simple/ \
-    --extra-index-url https://pypi.org/simple \
-    -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
 
 # 预下载 MTCNN + InceptionResnetV1(vggface2) 权重，缓存进镜像
 RUN python -c "\

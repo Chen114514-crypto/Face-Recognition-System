@@ -1,65 +1,41 @@
 <template>
   <router-view v-if="isPublicPage" />
   <el-container v-else class="app-wrapper">
-    <el-aside width="220px" class="sidebar">
-      <div class="logo">
-        <el-icon size="28" color="#fff"><Camera /></el-icon>
-        <span>人脸签到系统</span>
-      </div>
-      <el-menu
-        :default-active="$route.path"
-        router
-        background-color="#001529"
-        text-color="#ccc"
-        active-text-color="#1890ff"
-        class="sidebar-menu"
-      >
-        <el-menu-item index="/checkin">
-          <el-icon><VideoCamera /></el-icon>
-          <span>人脸签到</span>
-        </el-menu-item>
-        <el-menu-item index="/attendance">
-          <el-icon><List /></el-icon>
-          <span>签到记录</span>
-        </el-menu-item>
-        <el-menu-item index="/users">
-          <el-icon><User /></el-icon>
-          <span>用户管理</span>
-        </el-menu-item>
-        <el-menu-item index="/courses">
-          <el-icon><Notebook /></el-icon>
-          <span>课程管理</span>
-        </el-menu-item>
-        <el-menu-item index="/schedule">
-          <el-icon><Calendar /></el-icon>
-          <span>课表管理</span>
-        </el-menu-item>
-        <el-menu-item index="/dashboard">
-          <el-icon><DataAnalysis /></el-icon>
-          <span>数据统计</span>
-        </el-menu-item>
-      </el-menu>
-      <div class="sidebar-footer">
-        <div class="status-indicator">
-          <span class="pulsing-dot"></span>
-          <span>系统运行中</span>
-        </div>
-      </div>
+    <el-aside width="220px" class="sidebar hidden-xs-only">
+      <LayoutSidebar />
     </el-aside>
+    
+    <el-drawer
+      v-model="drawerVisible"
+      direction="ltr"
+      :with-header="false"
+      size="240px"
+      class="mobile-drawer hidden-sm-and-up"
+    >
+      <LayoutSidebar @close="drawerVisible = false" />
+    </el-drawer>
+
     <el-container>
       <el-header class="header">
         <div class="header-left">
-          <span class="page-title">{{ $route.meta.title }}</span>
+          <el-icon class="hamburger hidden-sm-and-up" @click="drawerVisible = true"><Expand /></el-icon>
+          <span class="page-title hidden-xs-only">{{ $route.meta.title }}</span>
+          <span class="page-title hidden-sm-and-up" style="font-size: 16px;">{{ $route.meta.title }}</span>
         </div>
         <div class="header-right">
-          <el-tag>{{ currentTime }}</el-tag>
-          <el-button type="primary" size="small" plain @click="goToCheckin">
+          <el-tag class="hidden-xs-only">{{ currentTime }}</el-tag>
+          <el-button type="primary" size="small" plain @click="goToCheckin" class="hidden-xs-only">
             <el-icon><VideoCamera /></el-icon> 开始签到
           </el-button>
+          
+          <el-button type="primary" size="small" circle @click="goToCheckin" class="hidden-sm-and-up">
+            <el-icon><VideoCamera /></el-icon>
+          </el-button>
+
           <el-dropdown @command="handleCommand">
             <el-button size="small" text>
               <el-icon><UserFilled /></el-icon>
-              {{ currentUser?.name || '管理员' }}
+              <span class="hidden-xs-only" style="margin-left:4px">{{ currentUser?.name || '管理员' }}</span>
               <el-icon class="el-icon--right"><ArrowDown /></el-icon>
             </el-button>
             <template #dropdown>
@@ -82,17 +58,23 @@
     </el-container>
   </el-container>
 </template>
+
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessageBox, ElMessage } from 'element-plus'
+import LayoutSidebar from './components/LayoutSidebar.vue'
+
 const router = useRouter()
 const route = useRoute()
 const currentTime = ref('')
 const currentUser = ref(null)
+const drawerVisible = ref(false)
+
 const PUBLIC_PATHS = ['/login', '/register']
 const isPublicPage = computed(() => PUBLIC_PATHS.includes(route.path))
 let timer = null
+
 const updateTime = () => {
   currentTime.value = new Date().toLocaleString('zh-CN')
 }
@@ -119,11 +101,13 @@ onMounted(() => {
   syncUser()
   window.addEventListener('storage', syncUser)
 })
+
 onUnmounted(() => {
   clearInterval(timer)
   window.removeEventListener('storage', syncUser)
 })
 </script>
+
 <style>
 .app-wrapper {
   height: 100vh;
@@ -131,78 +115,6 @@ onUnmounted(() => {
 }
 .sidebar {
   background: #001529;
-  display: flex;
-  flex-direction: column;
-}
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 20px 16px;
-  color: white;
-  font-size: 16px;
-  font-weight: 600;
-  border-bottom: 1px solid rgba(255,255,255,0.1);
-  background: #000c17;
-}
-.sidebar-menu {
-  flex: 1;
-  border-right: none !important;
-}
-.sidebar-menu .el-menu-item {
-  height: 50px;
-  line-height: 50px;
-}
-.sidebar-menu .el-menu-item.is-active {
-  background-color: #1890ff !important;
-  color: white !important;
-}
-.sidebar-footer {
-  padding: 16px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  border-top: 1px solid rgba(255,255,255,0.05);
-}
-.status-indicator {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(82, 196, 26, 0.1);
-  border: 1px solid rgba(82, 196, 26, 0.2);
-  color: #52c41a;
-  padding: 6px 16px;
-  border-radius: 16px;
-  font-size: 13px;
-  font-weight: 500;
-  transition: all 0.3s;
-  cursor: default;
-}
-.status-indicator:hover {
-  background: rgba(82, 196, 26, 0.15);
-  box-shadow: 0 0 8px rgba(82, 196, 26, 0.2);
-}
-.pulsing-dot {
-  width: 8px;
-  height: 8px;
-  background-color: #52c41a;
-  border-radius: 50%;
-  position: relative;
-}
-.pulsing-dot::after {
-  content: "";
-  position: absolute;
-  top: -4px;
-  left: -4px;
-  right: -4px;
-  bottom: -4px;
-  border-radius: 50%;
-  border: 2px solid #52c41a;
-  animation: pulse-anim 2s infinite ease-out;
-}
-@keyframes pulse-anim {
-  0% { transform: scale(0.5); opacity: 1; }
-  100% { transform: scale(1.5); opacity: 0; }
 }
 .header {
   background: #fff;
@@ -210,8 +122,21 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 24px;
+  padding: 0 16px;
   box-shadow: 0 1px 4px rgba(0,21,41,.08);
+}
+@media (min-width: 768px) {
+  .header { padding: 0 24px; }
+}
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hamburger {
+  font-size: 20px;
+  cursor: pointer;
+  color: #333;
 }
 .page-title {
   font-size: 18px;
@@ -221,11 +146,30 @@ onUnmounted(() => {
 .header-right {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
+}
+@media (min-width: 768px) {
+  .header-right { gap: 12px; }
 }
 .main-content {
   background: #f0f2f5;
   overflow-y: auto;
-  padding: 24px;
+  padding: 12px;
+}
+@media (min-width: 768px) {
+  .main-content { padding: 24px; }
+}
+
+.mobile-drawer .el-drawer__body {
+  padding: 0;
+}
+
+@media (max-width: 767px) {
+  .el-dialog {
+    width: 90% !important;
+  }
+  .mb-xs-12 {
+    margin-bottom: 12px;
+  }
 }
 </style>

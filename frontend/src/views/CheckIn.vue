@@ -14,19 +14,19 @@
       </template>
     </el-alert>
     <el-row :gutter="20">
-      <el-col :span="14">
+      <el-col :xs="24" :md="14" class="mb-xs-12">
         <el-card class="camera-card" shadow="hover">
           <template #header>
             <div class="card-header">
               <span>
                 <el-icon><VideoCamera /></el-icon> 人脸识别签到
                 <el-tag size="small" :type="cameraOwner === 'manual' ? 'primary' : cameraOwner === 'schedule' ? 'success' : 'info'" style="margin-left:8px">
-                  {{ cameraOwner === 'manual' ? '手动签到模式' : cameraOwner === 'schedule' ? '课表签到模式' : '待机' }}
+                  {{ cameraOwner === 'manual' ? '手动' : cameraOwner === 'schedule' ? '课表' : '待机' }}
                 </el-tag>
               </span>
               <el-tag v-if="isRunning && autoStopEnabled && cameraOwner === 'manual' && remainSec > 0" type="warning" size="small">
                 <el-icon><Timer /></el-icon>
-                {{ Math.floor(remainSec / 60) }}:{{ String(remainSec % 60).padStart(2, '0') }} 后自动关闭
+                {{ Math.floor(remainSec / 60) }}:{{ String(remainSec % 60).padStart(2, '0') }}
               </el-tag>
             </div>
           </template>
@@ -38,19 +38,19 @@
               <p class="result-msg">{{ lastResult.message }}</p>
             </div>
             <div v-if="!isRunning" class="camera-placeholder">
-              <el-icon size="80" color="#ccc"><VideoCamera /></el-icon>
-              <p>从下方选择签到方式后开启摄像头</p>
+              <el-icon size="60" color="#ccc"><VideoCamera /></el-icon>
+              <p style="font-size: 13px;">请从列表中选择签到方式</p>
             </div>
           </div>
           <div class="status-bar" v-if="isRunning">
-            <el-tag type="success" size="small">自动识别中...</el-tag>
-            <span class="fps-text">间隔 {{ intervalSec }}s</span>
-            <el-slider v-model="intervalSec" :min="1" :max="5" :step="1" style="width:100px" size="small" />
+            <el-tag type="success" size="small" class="hidden-xs-only">自动识别中</el-tag>
+            <span class="fps-text hidden-xs-only">间隔 {{ intervalSec }}s</span>
+            <el-slider v-model="intervalSec" :min="1" :max="5" :step="1" style="width:80px; margin-right: 12px;" size="small" />
             <el-button type="danger" size="small" @click="stopCamera">停止识别</el-button>
           </div>
         </el-card>
       </el-col>
-      <el-col :span="10">
+      <el-col :xs="24" :md="10">
         <el-card class="mode-card" :class="{ 'mode-active': cameraOwner === 'manual' }" shadow="hover">
           <template #header>
             <div class="card-header">
@@ -131,7 +131,7 @@
             <div class="info-row" v-if="activeSchedule.location"><span>地点</span><strong>{{ activeSchedule.location }}</strong></div>
             <el-tag type="success" size="small" style="margin-top:8px">当前时间段内</el-tag>
             <div v-if="scheduleBlocked" style="margin-top:8px">
-              <el-alert type="warning" :closable="false" title="课表自动签到已被手动签到屏蔽" show-icon />
+              <el-alert type="warning" :closable="false" title="已被手动签到屏蔽" show-icon />
             </div>
           </div>
           <div v-else-if="nextSchedule" class="schedule-info">
@@ -458,4 +458,9 @@ onUnmounted(() => {
 .checkin-name { font-weight: 600; font-size: 13px; }
 .checkin-sid { font-size: 11px; color: #999; }
 .checkin-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+@media (max-width: 767px) {
+  .mb-xs-12 {
+    margin-bottom: 12px;
+  }
+}
 </style>

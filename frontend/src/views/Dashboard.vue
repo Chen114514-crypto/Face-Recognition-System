@@ -1,7 +1,7 @@
 <template>
   <div class="dashboard">
     <el-row :gutter="16" class="overview-row">
-      <el-col :span="6" v-for="item in overviewItems" :key="item.key">
+      <el-col :xs="12" :sm="12" :md="6" v-for="item in overviewItems" :key="item.key" class="mb-xs-12">
         <el-card class="overview-card" shadow="hover" :style="{ borderLeft: `4px solid ${item.color}` }">
           <div class="overview-content">
             <div class="overview-info">
@@ -16,13 +16,13 @@
       </el-col>
     </el-row>
     <el-row :gutter="16">
-      <el-col :span="14">
+      <el-col :xs="24" :md="14" class="mb-xs-12">
         <el-card shadow="hover" class="chart-card">
           <template #header><span>近7天签到趋势</span></template>
           <div ref="chartRef" style="height:300px" />
         </el-card>
       </el-col>
-      <el-col :span="10">
+      <el-col :xs="24" :md="10">
         <el-card shadow="hover" class="chart-card">
           <template #header><span>人脸注册情况</span></template>
           <div ref="pieRef" style="height:300px" />
@@ -175,4 +175,9 @@ onUnmounted(() => {
 .overview-value { font-size: 32px; font-weight: 700; margin-top: 8px; }
 .chart-card { border-radius: 8px; }
 .table-card { border-radius: 8px; }
+@media (max-width: 767px) {
+  .mb-xs-12 {
+    margin-bottom: 12px;
+  }
+}
 </style>

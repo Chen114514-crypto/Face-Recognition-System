@@ -36,8 +36,8 @@ services:
       dockerfile: Dockerfile
     container_name: attendance-backend
     environment:
-      DATABASE_URL: mysql+pymysql://att_user:att_pass123@mysql:3306/attendance_db?charset=utf8mb4
-      REDIS_URL: redis://redis:6379/0
+      DATABASE_URL: mysql+pymysql://att_user:att_pass123@attendance-mysql:3306/attendance_db?charset=utf8mb4
+      REDIS_URL: redis://attendance-redis:6379/0
       SECRET_KEY: face-attendance-secret-key-2024
       FACE_TOLERANCE: "0.5"
       WORKERS: "4"
@@ -60,6 +60,9 @@ services:
     container_name: attendance-frontend
     ports:
       - "80:80"
+      - "443:443"
+    volumes:
+      - /etc/letsencrypt:/etc/letsencrypt:ro
     depends_on:
       - backend
     networks:

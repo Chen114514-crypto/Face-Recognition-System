@@ -95,7 +95,7 @@ app = FastAPI(
 )
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -156,7 +156,7 @@ def get_captcha():
     chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
     code = ''.join(random.choices(chars, k=4))
     captcha_key = str(uuid.uuid4())
-    _redis_client.setex(f"captcha:{captcha_key}", 300, code)   
+    _redis_client.setex(f"captcha:{captcha_key}", 300, code)
     image = ImageCaptcha(width=150, height=50)
     buf = io.BytesIO()
     image.write(code, buf)
@@ -179,7 +179,7 @@ def login(request: dict):
     _verify_captcha(request.get("captcha_key", ""), request.get("captcha_code", ""))
     db = SessionLocal()
     try:
-        identifier = request.get("identifier", "").strip()   
+        identifier = request.get("identifier", "").strip()
         password = request.get("password", "")
         admin = _find_admin(db, identifier)
         if not admin or not pwd_context.verify(password, admin.password_hash):
@@ -261,18 +261,14 @@ def update_me(request: dict, authorization: str = Header(None)):
         admin = db.query(AdminAccount).filter(AdminAccount.id == admin_info["admin_id"]).first()
         if not admin:
             raise HTTPException(status_code=404, detail="管理员不存在")
-        
         name = request.get("name", "").strip()
         phone = request.get("phone", "").strip()
-        
         if not name:
             raise HTTPException(status_code=400, detail="姓名不能为空")
-        
         if phone and phone != admin.phone:
             if db.query(AdminAccount).filter(AdminAccount.phone == phone).first():
                 raise HTTPException(status_code=400, detail="该手机号已被其他账号使用")
             admin.phone = phone
-            
         admin.name = name
         db.commit()
         return {"success": True, "message": "个人资料已更新"}
@@ -289,16 +285,12 @@ def update_password(request: dict, authorization: str = Header(None)):
         admin = db.query(AdminAccount).filter(AdminAccount.id == admin_info["admin_id"]).first()
         if not admin:
             raise HTTPException(status_code=404, detail="管理员不存在")
-            
         old_password = request.get("old_password", "")
         new_password = request.get("new_password", "")
-        
         if not pwd_context.verify(old_password, admin.password_hash):
             raise HTTPException(status_code=400, detail="原密码错误")
-            
         if len(new_password) < 6:
             raise HTTPException(status_code=400, detail="新密码至少需要6位")
-            
         admin.password_hash = pwd_context.hash(new_password)
         db.commit()
         return {"success": True, "message": "密码修改成功，请重新登录"}

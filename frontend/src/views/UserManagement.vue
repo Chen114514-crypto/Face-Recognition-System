@@ -2,23 +2,23 @@
   <div class="user-page">
     <el-card class="toolbar-card" shadow="hover">
       <el-row :gutter="16" align="middle">
-        <el-col :span="6">
+        <el-col :xs="24" :sm="8" :md="6" class="mb-xs-12">
           <el-input v-model="searchKeyword" placeholder="搜索姓名/学号" clearable @change="loadUsers">
             <template #prefix><el-icon><Search /></el-icon></template>
           </el-input>
         </el-col>
-        <el-col :span="4">
+        <el-col :xs="12" :sm="8" :md="4" class="mb-xs-12">
           <el-select v-model="filterDept" placeholder="选择院系" clearable @change="loadUsers">
             <el-option v-for="d in departments" :key="d" :label="d" :value="d" />
           </el-select>
         </el-col>
-        <el-col :span="4">
+        <el-col :xs="12" :sm="8" :md="4" class="mb-xs-12">
           <el-select v-model="filterHasFace" placeholder="人脸状态" clearable @change="loadUsers">
             <el-option label="已注册人脸" :value="true" />
             <el-option label="未注册人脸" :value="false" />
           </el-select>
         </el-col>
-        <el-col :span="10" style="text-align:right">
+        <el-col :xs="24" :sm="24" :md="10" style="text-align:right" class="mb-xs-12">
           <el-button type="primary" @click="openCreateDialog">
             <el-icon><Plus /></el-icon> 新增用户
           </el-button>
@@ -48,6 +48,7 @@
         <el-table-column prop="name" label="姓名" min-width="110" />
         <el-table-column prop="department" label="院系" min-width="140" show-overflow-tooltip />
         <el-table-column prop="class_name" label="班级" min-width="140" show-overflow-tooltip />
+        <el-table-column prop="phone" label="电话" min-width="130" show-overflow-tooltip />
         <el-table-column label="性别" min-width="90" align="center">
           <template #default="{ row }">
             <el-tag size="small" effect="plain" round :type="row.gender === 'male' ? 'primary' : 'danger'">

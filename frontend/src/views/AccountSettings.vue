@@ -1,7 +1,7 @@
 <template>
   <div class="account-settings">
     <el-row :gutter="20">
-      <el-col :span="12">
+      <el-col :xs="24" :md="12" class="mb-xs-12">
         <el-card class="box-card" shadow="hover">
           <template #header>
             <div class="card-header">
@@ -33,7 +33,7 @@
         </el-card>
       </el-col>
 
-      <el-col :span="12">
+      <el-col :xs="24" :md="12">
         <el-card class="box-card" shadow="hover">
           <template #header>
             <div class="card-header">
@@ -115,7 +115,7 @@ const updateProfile = async () => {
       const userObj = JSON.parse(userStr)
       userObj.name = profileForm.value.name
       localStorage.setItem('user', JSON.stringify(userObj))
-      window.dispatchEvent(new Event('storage')) // Trigger header update
+      window.dispatchEvent(new Event('storage'))
     }
   } finally {
     updatingProfile.value = false
@@ -132,7 +132,7 @@ const updatePassword = async () => {
     })
     ElMessage.success(message)
     passwordFormRef.value?.resetFields()
-    // 退出登录
+
     localStorage.removeItem('token')
     localStorage.removeItem('user')
     router.push('/login')

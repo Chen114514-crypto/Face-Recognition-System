@@ -1,20 +1,24 @@
 <template>
-  <div class="auth-page">
-    <div class="auth-box">
-      <div class="auth-header">
-        <el-icon size="48" color="#1890ff"><Camera /></el-icon>
-        <h2>人脸识别签到系统</h2>
-        <p class="auth-subtitle">管理员登录</p>
+  <div class="login-container">
+    <div class="bg-shape-1"></div>
+    <div class="bg-shape-2"></div>
+    
+    <el-card class="login-card" shadow="hover">
+      <div class="login-header">
+        <el-icon class="logo-icon" color="#409eff"><Camera /></el-icon>
+        <h2 class="title">人脸识别签到系统</h2>
+        <p class="subtitle">系统管理员登录</p>
       </div>
-      <el-form ref="formRef" :model="form" :rules="rules" label-position="top" @submit.prevent>
+
+      <el-form ref="formRef" :model="form" :rules="rules" size="large" @submit.prevent>
         <el-form-item prop="identifier">
           <el-input
             v-model="form.identifier"
             placeholder="手机号 或 用户名"
-            size="large"
             prefix-icon="User"
             autocomplete="username"
             maxlength="50"
+            class="dark-input"
           />
         </el-form-item>
         <el-form-item prop="password">
@@ -22,67 +26,66 @@
             v-model="form.password"
             type="password"
             placeholder="密码"
-            size="large"
             prefix-icon="Lock"
             show-password
             autocomplete="current-password"
             @keyup.enter="handleLogin"
+            class="dark-input"
           />
         </el-form-item>
         <el-form-item prop="captcha_code">
           <div class="captcha-row">
             <el-input
               v-model="form.captcha_code"
-              placeholder="验证码（不区分大小写）"
-              size="large"
-              style="flex:1"
+              placeholder="验证码"
+              prefix-icon="Key"
+              class="captcha-input dark-input"
               @keyup.enter="handleLogin"
             />
-            <img
-              v-if="captchaImage"
-              :src="captchaImage"
-              class="captcha-img"
-              title="点击刷新验证码"
-              @click="loadCaptcha"
-            />
-            <div v-else class="captcha-loading" @click="loadCaptcha">加载中...</div>
+            <div class="captcha-img-wrapper" @click="loadCaptcha" title="点击刷新">
+              <img v-if="captchaImage" :src="captchaImage" class="captcha-img" />
+              <div v-else class="captcha-loading">
+                <el-icon class="is-loading"><Loading /></el-icon>
+              </div>
+            </div>
           </div>
         </el-form-item>
-        <el-button
-          type="primary"
-          size="large"
-          style="width:100%;margin-top:4px"
-          :loading="loading"
-          @click="handleLogin"
-        >
-          登 录
-        </el-button>
+
+        <el-form-item>
+          <el-button type="primary" class="login-btn" :loading="loading" @click="handleLogin">
+            登 录
+          </el-button>
+        </el-form-item>
       </el-form>
-      <div class="auth-footer">
-        还没有账号？
-        <el-link type="primary" @click="$router.push('/register')">立即注册</el-link>
+
+      <div class="login-footer">
+        <span class="register-link" @click="$router.push('/register')">注册账号</span>
+        <el-divider direction="vertical" class="dark-divider" />
+        <span class="default-account">默认账号: admin / admin123</span>
       </div>
-      <el-divider>默认账号</el-divider>
-      <p class="hint-text">默认管理员：<code>admin</code> / <code>admin123</code></p>
-    </div>
+    </el-card>
   </div>
 </template>
+
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { authApi } from '../api'
+
 const router = useRouter()
 const formRef = ref(null)
 const loading = ref(false)
 const captchaImage = ref('')
 const captchaKey = ref('')
 const form = ref({ identifier: '', password: '', captcha_code: '' })
+
 const rules = {
   identifier: [{ required: true, message: '请输入手机号或用户名', trigger: 'blur' }],
   password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
   captcha_code: [{ required: true, message: '请输入验证码', trigger: 'blur' }],
 }
+
 const loadCaptcha = async () => {
   captchaImage.value = ''
   form.value.captcha_code = ''
@@ -90,10 +93,11 @@ const loadCaptcha = async () => {
     const res = await authApi.captcha()
     captchaKey.value = res.captcha_key
     captchaImage.value = res.captcha_image
-  } catch (e) {
+  } catch {
     ElMessage.error('验证码加载失败，请刷新页面')
   }
 }
+
 const handleLogin = async () => {
   await formRef.value?.validate()
   loading.value = true
@@ -108,93 +112,204 @@ const handleLogin = async () => {
     localStorage.setItem('user', JSON.stringify({ name: res.name, username: res.username, is_super_admin: res.is_super_admin }))
     ElMessage.success(`欢迎回来，${res.name}！`)
     router.push('/')
-  } catch (e) {
+  } catch {
     await loadCaptcha()
   } finally {
     loading.value = false
   }
 }
+
 onMounted(loadCaptcha)
 </script>
+
 <style scoped>
-.auth-page {
+.login-container {
   min-height: 100vh;
-  background: linear-gradient(135deg, #001529 0%, #003366 50%, #1890ff22 100%);
   display: flex;
   align-items: center;
   justify-content: center;
+  background-color: #0d0e15;
+  background-image: 
+    radial-gradient(circle at 15% 50%, #171824, transparent 50%),
+    radial-gradient(circle at 85% 30%, #12141f, transparent 50%);
+  position: relative;
+  overflow: hidden;
 }
-.auth-box {
+
+/* 丰富的背景悬浮元素 */
+.bg-shape-1 {
+  position: absolute;
+  top: -10%;
+  right: -5%;
+  width: 40vw;
+  height: 40vw;
+  background: radial-gradient(circle, rgba(64,158,255,0.1) 0%, rgba(0,0,0,0) 60%);
+  border-radius: 50%;
+  animation: float 15s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.bg-shape-2 {
+  position: absolute;
+  bottom: -15%;
+  left: -10%;
+  width: 50vw;
+  height: 50vw;
+  background: radial-gradient(circle, rgba(138,43,226,0.08) 0%, rgba(0,0,0,0) 60%);
+  border-radius: 50%;
+  animation: float 20s ease-in-out infinite reverse;
+  pointer-events: none;
+}
+
+@keyframes float {
+  0% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-40px) scale(1.05); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* 毛玻璃质感卡片 */
+:deep(.login-card) {
   width: 420px;
   max-width: 90%;
-  background: #fff;
   border-radius: 16px;
-  padding: 40px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-  box-sizing: border-box;
+  background: rgba(25, 26, 35, 0.65) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+  z-index: 10;
+  padding: 10px 0;
 }
-@media (max-width: 480px) {
-  .auth-box {
-    padding: 30px 20px;
-  }
-}
-.auth-header {
+
+.login-header {
   text-align: center;
-  margin-bottom: 32px;
+  margin-bottom: 30px;
 }
-.auth-header h2 {
-  font-size: 22px;
-  font-weight: 700;
-  color: #1a1a2e;
-  margin: 12px 0 4px;
+
+.logo-icon {
+  font-size: 52px;
+  margin-bottom: 12px;
+  filter: drop-shadow(0 0 8px rgba(64, 158, 255, 0.4));
 }
-.auth-subtitle {
-  color: #999;
+
+.title {
+  font-size: 24px;
+  font-weight: 600;
+  color: #ffffff;
+  margin: 0 0 8px 0;
+  letter-spacing: 1px;
+}
+
+.subtitle {
   font-size: 14px;
+  color: #8b92a5;
+  margin: 0;
 }
+
+/* 覆盖 Element Plus 默认 Input 样式以适配暗黑模式 */
+:deep(.dark-input .el-input__wrapper) {
+  background-color: rgba(0, 0, 0, 0.25) !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) inset !important;
+}
+:deep(.dark-input .el-input__wrapper.is-focus) {
+  box-shadow: 0 0 0 1px #409eff inset !important;
+  background-color: rgba(0, 0, 0, 0.4) !important;
+}
+:deep(.dark-input .el-input__inner) {
+  color: #e5eaf3 !important;
+}
+:deep(.dark-input .el-input__inner::placeholder) {
+  color: #6a7185 !important;
+}
+:deep(.dark-input .el-icon) {
+  color: #6a7185;
+}
+
 .captcha-row {
   display: flex;
-  gap: 10px;
   width: 100%;
-  align-items: center;
+  gap: 12px;
 }
-.captcha-img {
-  height: 44px;
-  border-radius: 6px;
+
+.captcha-input {
+  flex: 1;
+}
+
+.captcha-img-wrapper {
+  width: 120px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
   cursor: pointer;
-  border: 1px solid #d9d9d9;
-  flex-shrink: 0;
-  transition: opacity 0.2s;
-}
-.captcha-img:hover { opacity: 0.8; }
-.captcha-loading {
-  height: 44px;
-  width: 150px;
-  background: #f5f5f5;
-  border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
-  color: #999;
-  cursor: pointer;
+  background: rgba(0, 0, 0, 0.25);
+  overflow: hidden;
   flex-shrink: 0;
+  transition: border-color 0.3s;
 }
-.auth-footer {
+
+.captcha-img-wrapper:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.captcha-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.1) brightness(0.9); /* 让验证码在暗色下稍微清晰点 */
+}
+
+.captcha-loading {
+  color: #6a7185;
+  font-size: 18px;
+}
+
+.login-btn {
+  width: 100%;
+  font-size: 16px;
+  letter-spacing: 4px;
+  margin-top: 10px;
+  height: 42px;
+  background: linear-gradient(90deg, #2563eb, #3b82f6);
+  border: none;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+  transition: all 0.3s;
+}
+
+.login-btn:hover {
+  background: linear-gradient(90deg, #1d4ed8, #2563eb);
+  box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+}
+
+.login-footer {
   text-align: center;
-  margin-top: 20px;
-  font-size: 14px;
-  color: #666;
+  margin-top: 24px;
+  font-size: 13px;
+  color: #8b92a5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
 }
-.hint-text {
-  text-align: center;
-  color: #999;
-  font-size: 12px;
+
+.dark-divider {
+  border-color: rgba(255, 255, 255, 0.1);
 }
-.hint-text code {
-  background: #f5f5f5;
-  padding: 1px 6px;
-  border-radius: 4px;
-  color: #1890ff;
+
+.register-link {
+  color: #409eff;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.register-link:hover {
+  color: #79bbff;
+  text-decoration: underline;
+}
+
+.default-account {
+  color: #6a7185;
 }
 </style>

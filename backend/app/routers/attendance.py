@@ -31,18 +31,18 @@ def list_attendance(
     page_size: int = Query(20, ge=1, le=100),
     user_id: Optional[int] = None,
     course_id: Optional[int] = None,
-    teaching_class: Optional[str] = Query(None, description="教学班名称"),
+    teaching_class: Optional[str] = Query(None),
     start_date: Optional[date] = None,
     end_date: Optional[date] = None,
     status: Optional[str] = None,
-    keyword: Optional[str] = Query(None, description="按姓名或学号搜索"),
+    keyword: Optional[str] = Query(None),
     admin=Depends(get_current_admin),
     db: Session = Depends(get_db)
 ):
     query = db.query(AttendanceRecord).options(
         joinedload(AttendanceRecord.user),
         joinedload(AttendanceRecord.course)
-    ).join(User).filter(User.admin_id == admin["admin_id"])  
+    ).join(User).filter(User.admin_id == admin["admin_id"])
     if user_id:
         query = query.filter(AttendanceRecord.user_id == user_id)
     if course_id:
